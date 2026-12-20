@@ -6,7 +6,7 @@
   "description": "Unofficial, community MFD for Star Citizen built on the Game Telemetry API (Alpha 5.0). Not affiliated with Cloud Imperium Games.",
   "type": "module",
   "main": "electron/main.js",
-  "license": "UNLICENSED",
+  "license": "MIT",
   "scripts": {
     "start": "node server/index.js",
     "mock": "node server/index.js --mock",

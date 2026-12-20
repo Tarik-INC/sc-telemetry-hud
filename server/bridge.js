@@ -73,7 +73,7 @@ export async function startServer({ configDir = root, dev, mock: mockOpt, fallba
   let lastActions = [];
   const contractCache = { revision: -1, details: null };
 
-  const clientConfig = () => ({ theme: config.theme ?? 'anvil', themes: config.themes ?? ['anvil', 'aegis'], pages: config.pages, actions: config.actions ?? {}, ships: config.ships ?? [], custom: config.custom ?? [], mock, dev });
+  const clientConfig = () => ({ themeFallback: config.themeFallback, pages: config.pages, actions: config.actions ?? {}, ships: config.ships ?? [], custom: config.custom ?? [], mock, dev });
   const send = (ws, msg) => ws.readyState === 1 && ws.send(JSON.stringify(msg));
   const broadcast = (msg) => { const s = JSON.stringify(msg); for (const ws of wss.clients) if (ws.readyState === 1) ws.send(s); };
 

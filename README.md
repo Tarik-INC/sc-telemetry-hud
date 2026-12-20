@@ -27,7 +27,7 @@ Painel em tela cheia, no estilo do "Anvil MFD", que lê a [Game Telemetry API](h
 
 - **Páginas plugáveis:** status dos sistemas, voo, navegação, ações, botões personalizados e depuração.
 - **Botões que agem no jogo:** você liga cada botão a uma ação que o jogo libera.
-- **Tema por fabricante:** 18 temas, escolhidos sozinhos conforme a nave em que você está.
+- **Tema dinâmico por fabricante:** 18 temas, trocados sozinhos conforme a nave em que você está.
 - **Logo do fabricante e título `Marca - Veículo`** no painel da nave, com velocidades (SCM, boost, NAV) de 318 naves e veículos.
 - **Rádio de internet:** estações do Brasil e do mundo, com busca, favoritos e volume.
 - **Escolha de monitor** com tela cheia, lembrando a última escolha.
@@ -103,10 +103,9 @@ Abra `http://127.0.0.1:8742` no monitor extra e aperte **F** (ou dê dois clique
 | **F** | Alterna tela cheia |
 | **M** (ou dois cliques) | Escolhe o monitor |
 | **S** | Configurações e passphrase (app desktop) |
-| **T** | Percorre AUTO e todos os temas |
 | **←** **→** ou **1** a **0** | Troca de página (também dá para deslizar o dedo, em tela touch) |
 
-Na URL, `?page=nav` abre direto numa página (útil para ter dois monitores com páginas diferentes) e `?theme=drake` força um tema.
+Na URL, `?page=nav` abre direto numa página (útil para ter dois monitores com páginas diferentes).
 
 ### Layout
 
@@ -141,7 +140,7 @@ A API não informa as velocidades máximas da nave, então o MFD usa a base `web
 
 ### Temas
 
-`config.json → theme: "auto"` (padrão) escolhe o tema pelo fabricante da nave: Aegis, Anvil, Drake, RSI, MISC, Origin, Crusader, Mirai, Kruger, Argo, Esperia, Consolidated Outland, Gatac, Grey's Market, Greycat, Tumbril, Aopoa e Banu. Sem nave, vale `themeFallback` (`aegis`). As cores são uma interpretação própria, não oficial. Os temas ficam em `web/themes.css` (Aegis e Anvil em `web/mfd.css`); para mudar um, edite as cores do bloco.
+O tema é sempre automático: o MFD troca de visual na hora, conforme o fabricante da nave em que você está (não há troca manual): Aegis, Anvil, Drake, RSI, MISC, Origin, Crusader, Mirai, Kruger, Argo, Esperia, Consolidated Outland, Gatac, Grey's Market, Greycat, Tumbril, Aopoa e Banu. Sem nave, vale `themeFallback` (`aegis`). As cores são uma interpretação própria, não oficial. Os temas ficam em `web/themes.css` (Aegis e Anvil em `web/mfd.css`); para mudar um, edite as cores do bloco.
 
 ### Rádio
 
@@ -169,6 +168,9 @@ Este projeto só existe graças a materiais abertos da comunidade. Obrigado a:
 - **[StarCitizenWiki/scunpacked-data](https://github.com/StarCitizenWiki/scunpacked-data)**, pela base aberta com os dados das naves usada em `web/data/ships.json`.
 - **[Radio Browser](https://www.radio-browser.info)**, pelo catálogo comunitário de estações de rádio.
 - **Rajdhani** (Indian Type Foundry) e **Share Tech Mono** (Carrois Apostrophe), fontes sob a [SIL Open Font License 1.1](https://openfontlicense.org), via Google Fonts.
+
+> [!NOTE]
+> O código deste projeto é distribuído sob a licença MIT (arquivo `LICENSE`). Os materiais de terceiros citados acima (logos, `proto/`, dados de naves, fontes e o catálogo de rádios) continuam sob as licenças de seus donos e não são cobertos por ela.
 
 > [!IMPORTANT]
 > Star Citizen, os logos e os nomes dos fabricantes pertencem à Cloud Imperium Games e aos seus respectivos donos. Este projeto é independente, não oficial e não tem vínculo com a CIG. Os arquivos em `proto/` vêm do Star Citizen SDK, sob a Star Citizen Developer Terms and Licence (uso gratuito e não comercial).

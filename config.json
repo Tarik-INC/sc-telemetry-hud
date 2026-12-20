@@ -1,26 +1,5 @@
 {
-  "theme": "auto",
   "themeFallback": "aegis",
-  "themes": [
-    "aegis",
-    "anvil",
-    "drake",
-    "rsi",
-    "misc",
-    "origin",
-    "crusader",
-    "mirai",
-    "kruger",
-    "argo",
-    "esperia",
-    "cnou",
-    "gatac",
-    "greys",
-    "greycat",
-    "tumbril",
-    "aopoa",
-    "banu"
-  ],
   "game": {
     "host": "127.0.0.1",
     "port": 2942

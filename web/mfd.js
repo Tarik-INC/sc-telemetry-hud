@@ -11,7 +11,6 @@ const THEME_BY_MAKER = {
   KRIG: 'kruger', ARGO: 'argo', ESPR: 'esperia', VNCL: 'esperia', CNOU: 'cnou', GAMA: 'gatac', GLSN: 'greys',
   GRIN: 'greycat', TMBL: 'tumbril', XNAA: 'aopoa', BANU: 'banu',
 };
-const ALL_THEMES = [...new Set(Object.values(THEME_BY_MAKER))];
 
 const $ = (id) => document.getElementById(id);
 const pageEl = $('page');
@@ -165,7 +164,7 @@ function connect() {
       case 'config':
         if (!state.config) {
           state.config = msg.config;
-          state.themeMode = new URLSearchParams(location.search).get('theme') ?? localStorage.getItem('mfd.theme') ?? msg.config.theme ?? 'auto';
+          localStorage.removeItem('mfd.theme'); // resto da antiga troca manual de tema
           applyTheme();
           statusbar.mount($('statusbar'), api);
           state.pages = await loadPages(msg.config.pages ?? []);
@@ -198,11 +197,9 @@ function connect() {
   };
 }
 
-/** Aplica o tema escolhido; em "auto", o do fabricante da nave atual (ou config.themeFallback). */
+/** Tema sempre automático: o do fabricante da nave atual (ou config.themeFallback, sem nave ou fabricante desconhecido). */
 function applyTheme() {
-  const mode = state.themeMode ?? 'auto';
-  const theme = mode !== 'auto' ? mode
-    : THEME_BY_MAKER[shipDb.makerCode(state.frame?.vehicle?.state)] ?? state.config?.themeFallback ?? 'aegis';
+  const theme = THEME_BY_MAKER[shipDb.makerCode(state.frame?.vehicle?.state)] ?? state.config?.themeFallback ?? 'aegis';
   if (document.documentElement.dataset.theme !== theme) document.documentElement.dataset.theme = theme;
 }
 
@@ -228,13 +225,6 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'm' || e.key === 'M') { if (document.fullscreenElement) document.exitFullscreen(); openScreenPicker(); }
   if (e.key === 'ArrowRight' || e.key === 'PageDown') stepPage(1);
   if (e.key === 'ArrowLeft' || e.key === 'PageUp') stepPage(-1);
-  if (e.key === 't' || e.key === 'T') { // alterna o tema
-    const themes = ['auto', ...(state.config?.themes ?? ALL_THEMES).filter((t) => t !== 'auto')];
-    state.themeMode = themes[(themes.indexOf(state.themeMode) + 1) % themes.length];
-    localStorage.setItem('mfd.theme', state.themeMode);
-    applyTheme();
-    toast(state.themeMode === 'auto' ? `TEMA: AUTO (${document.documentElement.dataset.theme.toUpperCase()})` : `TEMA: ${state.themeMode.toUpperCase()}`);
-  }
   const n = '1234567890'.indexOf(e.key);
   if (n >= 0 && state.pages[n]) selectPage(state.pages[n].id);
 });
