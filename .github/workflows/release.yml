@@ -1,0 +1,38 @@
+# Gera o instalador (NSIS) e o executável portable do Windows.
+# Rode ao criar uma tag (git tag v0.3.0 && git push --tags): anexa os arquivos à Release do GitHub.
+# Também dá para rodar à mão (Actions › release › Run workflow): os arquivos ficam como artefato do job.
+name: release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run dist -- --publish never
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sc-mfd-windows
+          path: |
+            dist/*.exe
+            dist/*.blockmap
+      - name: Anexar à Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/*.exe
+            dist/*.blockmap
+          generate_release_notes: true

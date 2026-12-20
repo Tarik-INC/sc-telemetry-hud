@@ -1,0 +1,77 @@
+{
+  "name": "sc-mfd",
+  "productName": "SC MFD",
+  "version": "0.3.0",
+  "private": true,
+  "description": "Unofficial, community MFD for Star Citizen built on the Game Telemetry API (Alpha 5.0). Not affiliated with Cloud Imperium Games.",
+  "type": "module",
+  "main": "electron/main.js",
+  "license": "UNLICENSED",
+  "scripts": {
+    "start": "node server/index.js",
+    "mock": "node server/index.js --mock",
+    "dev": "node server/index.js --dev",
+    "update:ships": "node tools/importar-naves.js",
+    "app": "electron .",
+    "app:dev": "electron . --dev",
+    "dist": "electron-builder --win",
+    "pack": "electron-builder --win --dir"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@grpc/grpc-js": "^1.12.0",
+    "@grpc/proto-loader": "^0.7.13",
+    "ws": "^8.18.0"
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0"
+  },
+  "author": "Tarik-INC",
+  "build": {
+    "appId": "com.tarikinc.sc-mfd",
+    "productName": "SC MFD",
+    "copyright": "Projeto da comunidade, não oficial. Não afiliado à Cloud Imperium Games.",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "electron/**",
+      "server/**",
+      "web/**",
+      "proto/**",
+      "config.json",
+      "package.json",
+      "!web/data/*.md"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "shortcutName": "SC MFD"
+    },
+    "portable": {
+      "artifactName": "${productName}-${version}-portable.exe"
+    }
+  }
+}

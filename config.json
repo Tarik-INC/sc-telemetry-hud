@@ -1,0 +1,74 @@
+{
+  "theme": "auto",
+  "themeFallback": "aegis",
+  "themes": [
+    "aegis",
+    "anvil",
+    "drake",
+    "rsi",
+    "misc",
+    "origin",
+    "crusader",
+    "mirai",
+    "kruger",
+    "argo",
+    "esperia",
+    "cnou",
+    "gatac",
+    "greys",
+    "greycat",
+    "tumbril",
+    "aopoa",
+    "banu"
+  ],
+  "game": {
+    "host": "127.0.0.1",
+    "port": 2942
+  },
+  "listen": {
+    "host": "127.0.0.1",
+    "port": 8742
+  },
+  "pages": [
+    "status",
+    "flight",
+    "nav",
+    "act",
+    "custom",
+    "dbg"
+  ],
+  "custom": [
+    {
+      "label": "GEAR",
+      "action": "v_toggle_landing_system"
+    },
+    {
+      "label": "SCM",
+      "action": "v_master_mode_set_scm"
+    },
+    {
+      "label": "STEALTH",
+      "action": "v_master_mode_set_stealth"
+    },
+    {
+      "label": "PING",
+      "action": "v_invoke_ping",
+      "holdMs": 1500
+    },
+    {
+      "label": "G RESET",
+      "action": "v_ifcs_reset_gmeter_max"
+    }
+  ],
+  "actions": {
+    "gear": "v_toggle_landing_system",
+    "mode": "v_master_mode_set_scm",
+    "coupled": null,
+    "cruise": null,
+    "esp": null,
+    "gsafe": null,
+    "limiter": null,
+    "doors": null
+  },
+  "ships": []
+}

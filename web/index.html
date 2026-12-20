@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+  <title>SC MFD</title>
+  <link rel="stylesheet" href="mfd.css">
+  <link rel="stylesheet" href="themes.css">
+</head>
+<body>
+  <div id="app">
+    <main id="page"></main>
+    <aside id="boost" title="Boost">
+      <div class="track"><i></i></div>
+      <div class="cap"><span id="boost-pct"></span><br>BOOST</div>
+    </aside>
+    <footer id="statusbar"></footer>
+    <div id="overlay" hidden><div id="overlay-box"><div id="overlay-title"></div><div id="overlay-text"></div></div></div>
+    <div id="toast" hidden></div>
+  </div>
+  <script type="module" src="mfd.js"></script>
+</body>
+</html>

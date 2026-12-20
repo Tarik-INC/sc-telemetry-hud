@@ -1,0 +1,68 @@
+/* Temas por fabricante (interpretação própria do estilo de cada fabricante, não são cores oficiais).
+   O tema "auto" escolhe o bloco pelo fabricante da nave atual (web/mfd.js → THEME_BY_MAKER).
+   Para ajustar um tema, edite as variáveis do bloco; aegis e anvil ficam em mfd.css. */
+
+/* Drake: madeira queimada, âmbar industrial */
+:root[data-theme="drake"] {
+  --bg: #120f0b; --panel: #1b1610; --panel-2: #221b13; --edge: #3a2d1c; --label: #c9a46a; --value: #f3e6cf; --mint: #ff9a1f; --mint-ink: #1e1204; --mint-dim: #8a5612; --ship: #e8c48a; --ship-2: #ff9a1f; --warn: #ffcc33; --bad: #ff4a2e; --off: #6e6252; --track: #2c241a; --on: #ffcc33; --on-bg: #33270f; --ok-bg: #ff9a1f; --ok-ink: #1e1204; --hull-hi: #f3e6cf; --ring-bg: rgba(255,154,31,0.12); --tab: #ff9a1f; --tab-ink: #1e1204; --warn-row: rgba(255,204,51,0.16);
+}
+/* RSI: azul-marinho, ciano, seleção branca */
+:root[data-theme="rsi"] {
+  --bg: #070b14; --panel: #0c1220; --panel-2: #101a2c; --edge: #1f2f4d; --label: #7f9cc9; --value: #e8f0ff; --mint: #4fc3ff; --mint-ink: #041422; --mint-dim: #2a5f86; --ship: #cfe0ff; --ship-2: #4fc3ff; --warn: #ffb547; --bad: #ff4d5e; --off: #4e5c75; --track: #16213a; --on: #ffffff; --on-bg: #1a2a44; --ok-bg: #4fc3ff; --ok-ink: #041422; --hull-hi: #e8f0ff; --ring-bg: rgba(79,195,255,0.12); --tab: #4fc3ff; --tab-ink: #041422; --warn-row: rgba(255,181,71,0.16);
+}
+/* MISC: verde-água, branco quente */
+:root[data-theme="misc"] {
+  --bg: #0b1212; --panel: #111b1b; --panel-2: #152222; --edge: #24403d; --label: #7fb9ad; --value: #eef6f1; --mint: #3fd1b5; --mint-ink: #062019; --mint-dim: #23786a; --ship: #d9efe6; --ship-2: #3fd1b5; --warn: #ffb347; --bad: #ff5a4f; --off: #5a6e6a; --track: #1a2a28; --on: #a8ffe9; --on-bg: #183530; --ok-bg: #3fd1b5; --ok-ink: #062019; --hull-hi: #eef6f1; --ring-bg: rgba(63,209,181,0.12); --tab: #3fd1b5; --tab-ink: #062019; --warn-row: rgba(255,179,71,0.16);
+}
+/* Origin: preto luxo, champanhe */
+:root[data-theme="origin"] {
+  --bg: #0c0c0d; --panel: #141415; --panel-2: #1a1a1c; --edge: #34302a; --label: #b3a58a; --value: #faf7f0; --mint: #e7d3a4; --mint-ink: #1a150a; --mint-dim: #7d6c45; --ship: #f4ecdc; --ship-2: #e7d3a4; --warn: #ffb85c; --bad: #e8505b; --off: #66615a; --track: #24221f; --on: #ffffff; --on-bg: #2a261d; --ok-bg: #e7d3a4; --ok-ink: #1a150a; --hull-hi: #faf7f0; --ring-bg: rgba(231,211,164,0.12); --tab: #e7d3a4; --tab-ink: #1a150a; --warn-row: rgba(255,184,92,0.16);
+}
+/* Crusader: azul-céu, seleção laranja */
+:root[data-theme="crusader"] {
+  --bg: #06101c; --panel: #0b1828; --panel-2: #0f2034; --edge: #1d3a5a; --label: #8fb4dc; --value: #f2f7ff; --mint: #6fb7ff; --mint-ink: #051222; --mint-dim: #2c5f94; --ship: #e6f0ff; --ship-2: #ff9d4d; --warn: #ff9d4d; --bad: #ff4f5e; --off: #4f6684; --track: #14263d; --on: #ff9d4d; --on-bg: #33230f; --ok-bg: #6fb7ff; --ok-ink: #051222; --hull-hi: #f2f7ff; --ring-bg: rgba(111,183,255,0.12); --tab: #6fb7ff; --tab-ink: #051222; --warn-row: rgba(255,157,77,0.16);
+}
+/* Mirai: magenta e ciano */
+:root[data-theme="mirai"] {
+  --bg: #0d0a10; --panel: #150f19; --panel-2: #1b1321; --edge: #3a2443; --label: #c49ad6; --value: #fbefff; --mint: #ff4fb0; --mint-ink: #24041a; --mint-dim: #8a2a61; --ship: #f6d8ff; --ship-2: #ff4fb0; --warn: #ffd166; --bad: #ff3b5c; --off: #6a5672; --track: #261b2c; --on: #57f0ff; --on-bg: #11323a; --ok-bg: #ff4fb0; --ok-ink: #24041a; --hull-hi: #fbefff; --ring-bg: rgba(255,79,176,0.12); --tab: #ff4fb0; --tab-ink: #24041a; --warn-row: rgba(255,209,102,0.16);
+}
+/* Kruger: verde-lima */
+:root[data-theme="kruger"] {
+  --bg: #0d0f0c; --panel: #141712; --panel-2: #191d16; --edge: #2f3826; --label: #a6b88a; --value: #f1f6e8; --mint: #c6f03a; --mint-ink: #172004; --mint-dim: #6a8420; --ship: #e4efcf; --ship-2: #c6f03a; --warn: #ffb03a; --bad: #ff4c3b; --off: #5f6956; --track: #212619; --on: #c6f03a; --on-bg: #283212; --ok-bg: #c6f03a; --ok-ink: #172004; --hull-hi: #f1f6e8; --ring-bg: rgba(198,240,58,0.12); --tab: #c6f03a; --tab-ink: #172004; --warn-row: rgba(255,176,58,0.16);
+}
+/* Argo: amarelo de segurança */
+:root[data-theme="argo"] {
+  --bg: #11100c; --panel: #19170f; --panel-2: #1f1c13; --edge: #3d3520; --label: #c4b27a; --value: #fff6e0; --mint: #ffc21a; --mint-ink: #241a00; --mint-dim: #8d6a0a; --ship: #ffe08a; --ship-2: #ff7a1a; --warn: #ff7a1a; --bad: #ff3b30; --off: #6b6350; --track: #2a2617; --on: #ffc21a; --on-bg: #3a2e08; --ok-bg: #ffc21a; --ok-ink: #241a00; --hull-hi: #fff6e0; --ring-bg: rgba(255,194,26,0.12); --tab: #ffc21a; --tab-ink: #241a00; --warn-row: rgba(255,122,26,0.16);
+}
+/* Esperia (réplicas Vanduul/Tevarin): violeta e carmim */
+:root[data-theme="esperia"] {
+  --bg: #0a0b10; --panel: #11131b; --panel-2: #161924; --edge: #2c2f45; --label: #9da3d6; --value: #eef0ff; --mint: #9b7bff; --mint-ink: #120a2b; --mint-dim: #56449a; --ship: #dcd6ff; --ship-2: #ff5a7a; --warn: #ffcf5a; --bad: #ff3d6e; --off: #585c7a; --track: #1c1f2e; --on: #ff5a7a; --on-bg: #351523; --ok-bg: #9b7bff; --ok-ink: #120a2b; --hull-hi: #eef0ff; --ring-bg: rgba(155,123,255,0.12); --tab: #9b7bff; --tab-ink: #120a2b; --warn-row: rgba(255,207,90,0.16);
+}
+/* Consolidated Outland: verde-oliva e laranja */
+:root[data-theme="cnou"] {
+  --bg: #0f100d; --panel: #171813; --panel-2: #1d1f18; --edge: #36392a; --label: #b0b28c; --value: #f4f3e6; --mint: #8fd14f; --mint-ink: #142205; --mint-dim: #4f7a24; --ship: #e9e7cf; --ship-2: #ff8a3d; --warn: #ff8a3d; --bad: #ff4b3e; --off: #63655a; --track: #24261d; --on: #8fd14f; --on-bg: #1f2e12; --ok-bg: #8fd14f; --ok-ink: #142205; --hull-hi: #f4f3e6; --ring-bg: rgba(143,209,79,0.12); --tab: #8fd14f; --tab-ink: #142205; --warn-row: rgba(255,138,61,0.16);
+}
+/* Gatac (Xi'an): turquesa e violeta */
+:root[data-theme="gatac"] {
+  --bg: #070f0e; --panel: #0c1716; --panel-2: #101e1c; --edge: #1f3b37; --label: #78c2b2; --value: #e6fff9; --mint: #2ef2c4; --mint-ink: #032018; --mint-dim: #178a70; --ship: #c8fff0; --ship-2: #b56cff; --warn: #f5d547; --bad: #ff4f6d; --off: #4a6a63; --track: #12241f; --on: #b56cff; --on-bg: #26173a; --ok-bg: #2ef2c4; --ok-ink: #032018; --hull-hi: #e6fff9; --ring-bg: rgba(46,242,196,0.12); --tab: #2ef2c4; --tab-ink: #032018; --warn-row: rgba(245,213,71,0.16);
+}
+/* Grey's Market: cinza e vermelho */
+:root[data-theme="greys"] {
+  --bg: #0e0d0d; --panel: #161414; --panel-2: #1c1919; --edge: #3a2f2f; --label: #b09a9a; --value: #f2eaea; --mint: #d8423a; --mint-ink: #250605; --mint-dim: #7a2520; --ship: #d9cfcf; --ship-2: #d8423a; --warn: #ffb02e; --bad: #ff3030; --off: #675d5d; --track: #262121; --on: #f2eaea; --on-bg: #2e2020; --ok-bg: #d8423a; --ok-ink: #250605; --hull-hi: #f2eaea; --ring-bg: rgba(216,66,58,0.12); --tab: #d8423a; --tab-ink: #250605; --warn-row: rgba(255,176,46,0.16);
+}
+/* Greycat: cinza industrial e laranja */
+:root[data-theme="greycat"] {
+  --bg: #0f0f0e; --panel: #171716; --panel-2: #1d1d1b; --edge: #393934; --label: #b1ad9c; --value: #f5f3ea; --mint: #f2a516; --mint-ink: #221600; --mint-dim: #8a5f0c; --ship: #e2dfd2; --ship-2: #f2a516; --warn: #f2a516; --bad: #ff4a3a; --off: #65645d; --track: #252523; --on: #ffffff; --on-bg: #2c2a22; --ok-bg: #f2a516; --ok-ink: #221600; --hull-hi: #f5f3ea; --ring-bg: rgba(242,165,22,0.12); --tab: #f2a516; --tab-ink: #221600; --warn-row: rgba(242,165,22,0.16);
+}
+/* Tumbril: areia militar e laranja */
+:root[data-theme="tumbril"] {
+  --bg: #0f100b; --panel: #171912; --panel-2: #1d1f17; --edge: #3a3d2a; --label: #b6b48a; --value: #f3f1e0; --mint: #d0c35a; --mint-ink: #1f1c04; --mint-dim: #7a722c; --ship: #e2dfc4; --ship-2: #ff7b2e; --warn: #ff7b2e; --bad: #ff4130; --off: #646454; --track: #25261c; --on: #d0c35a; --on-bg: #2e2b12; --ok-bg: #d0c35a; --ok-ink: #1f1c04; --hull-hi: #f3f1e0; --ring-bg: rgba(208,195,90,0.12); --tab: #d0c35a; --tab-ink: #1f1c04; --warn-row: rgba(255,123,46,0.16);
+}
+/* Aopoa (Xi'an): verde-jade e ouro */
+:root[data-theme="aopoa"] {
+  --bg: #0a0f0b; --panel: #101811; --panel-2: #141e16; --edge: #253a29; --label: #8fc79a; --value: #effff1; --mint: #6cff9a; --mint-ink: #042010; --mint-dim: #2f8a4c; --ship: #d6ffe0; --ship-2: #ffd84a; --warn: #ffd84a; --bad: #ff5a5a; --off: #557060; --track: #172419; --on: #ffd84a; --on-bg: #2e2a0e; --ok-bg: #6cff9a; --ok-ink: #042010; --hull-hi: #effff1; --ring-bg: rgba(108,255,154,0.12); --tab: #6cff9a; --tab-ink: #042010; --warn-row: rgba(255,216,74,0.16);
+}
+/* Banu: terracota e azul */
+:root[data-theme="banu"] {
+  --bg: #120c0a; --panel: #1b1210; --panel-2: #221714; --edge: #44291f; --label: #d39c83; --value: #fff0e8; --mint: #ff7a4a; --mint-ink: #2a0c03; --mint-dim: #923e1e; --ship: #ffd9c7; --ship-2: #5ad1ff; --warn: #ffd15a; --bad: #ff3d3d; --off: #735a50; --track: #2c1d18; --on: #5ad1ff; --on-bg: #10303d; --ok-bg: #ff7a4a; --ok-ink: #2a0c03; --hull-hi: #fff0e8; --ring-bg: rgba(255,122,74,0.12); --tab: #ff7a4a; --tab-ink: #2a0c03; --warn-row: rgba(255,209,90,0.16);
+}
