@@ -151,39 +151,6 @@ O botão **ESTAÇÕES** abre o navegador de rádios, com a aba **BUSCAR** (país
 - Estações em HLS (`.m3u8`, cerca de 10% do catálogo) ficam ocultas, porque o player nativo nem sempre as toca. Se uma estação não tocar, o painel mostra **SEM SINAL**.
 - O app só toca o link: os streams pertencem às rádios. Não mostra o título da música em exibição.
 
-## Estendendo
-
-### Nova página
-
-Crie `web/pages/minha.js` e adicione `"minha"` em `config.json → pages`.
-
-```js
-import { mountShip } from '../lib/ship.js';   // opcional: painel da nave pronto
-export default {
-  label: 'MINHA',
-  mount(el, api) {
-    this.k = api.ui.build(el, `
-      <div style="display:grid;grid-template-columns:37% 1fr;gap:.45em">
-        <div data-k="ship"></div>
-        <div class="cell">${api.ui.tab('MINHA PÁGINA')}
-          <div class="lbl">VELOCITY</div><div class="xl" data-k="v"></div>
-          ${api.ui.toggle('g', 'GEAR', { control: 'gear' })}
-        </div>
-      </div>`);
-    this.ship = mountShip(this.k.ship, 'ring');
-  },
-  update(frame, api) {
-    this.ship(frame);
-    api.ui.text(this.k.v, api.ui.num(frame.vehicle?.state?.flight?.instruments?.speed));
-    api.ui.setToggle(this.k.g, this.k.gSt, frame.vehicle?.state?.flight?.state?.gear?.endsWith('DEPLOYED'));
-  },
-};
-```
-
-`frame` é o `TelemetryStreamResponse` do jogo, com os nomes do `.proto` (`snake_case`, enums como texto, como `VEHICLE_MASTER_MODE_SCM`). Campos ausentes vêm `undefined`. A referência está na [documentação da API](https://developers.robertsspaceindustries.com/sc/sdk/5.0.0/api/).
-
-Helpers em `web/lib/ui.js`: `build`, `text`, `num`, `pct`, `dist`, `duration`, `bar`, `tab`, `toggle`, `setToggle`, `speedScale`, `enumName`. Classes CSS prontas: `cell`, `panel`, `lbl`, `xl`, `lg`, `bar`, `badge`, `tgl`. A barra de baixo fica em `web/lib/statusbar.js` e o painel da nave em `web/lib/ship.js`.
-
 ## Segurança
 
 - A passphrase fica só na ponte (`config.local.json`, fora do git) e nunca vai para o navegador.
