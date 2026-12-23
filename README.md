@@ -166,6 +166,7 @@ A aba **SPOTIFY** do mesmo painel mostra a faixa atual (título, artista e capa)
 - A passphrase fica só na ponte (`config.local.json`, fora do git) e nunca vai para o navegador.
 - A ponte escuta só em `127.0.0.1`. Se você mudar `listen.host` para `0.0.0.0` (para usar um tablet), qualquer aparelho da rede poderá ver a telemetria, apertar os botões e controlar o Spotify.
 - A ponte só dispara ações que o jogo listou em `ListTriggerableActions`.
+- A ponte recusa pedidos vindos de outros sites abertos no navegador. Abra o MFD por `localhost`, pelo IP do PC ou pelo nome dele; domínios próprios apontando para o PC são recusados.
 
 ## Atualizando para um patch novo
 

@@ -9,6 +9,7 @@ import { TelemetryClient } from './telemetry.js';
 import { MockTelemetry } from './mock.js';
 import { handleRadio } from './radio.js';
 import { createMedia, handleMedia } from './media.js';
+import { allowedRequest } from './origin.js';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const readJson = (f) => (fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8').replace(/^\uFEFF/, '')) : {}); // tolera BOM do Bloco de Notas
@@ -56,6 +57,10 @@ export async function startServer({ configDir = root, dev, mock: mockOpt, fallba
   // ---------- HTTP estático ----------
   const media = createMedia();
   const server = http.createServer(async (req, res) => {
+    if (!allowedRequest(req)) {
+      res.writeHead(403, { 'content-type': MIME['.html'] }).end('Acesso recusado. Abra o MFD por localhost ou pelo IP deste computador.');
+      return;
+    }
     const url = new URL(req.url, 'http://x');
     if (await handleRadio(req, res, url)) return;
     if (await handleMedia(media, req, res, url)) return;
@@ -74,7 +79,7 @@ export async function startServer({ configDir = root, dev, mock: mockOpt, fallba
   });
 
   // ---------- WebSocket ----------
-  const wss = new WebSocketServer({ server, path: '/ws' });
+  const wss = new WebSocketServer({ server, path: '/ws', verifyClient: ({ req }, done) => done(allowedRequest(req), 403) });
   wss.on('error', () => {}); // o ws repassa os erros do servidor HTTP (ex.: porta ocupada); listen() já os trata
   let lastStatus = { state: 'connecting', detail: '' };
   let lastActions = [];

@@ -112,13 +112,6 @@ export function createMedia(platform = process.platform) {
   return { state: async () => ({ ...OFF, available: false }), command: async () => { throw new Error('sistema sem suporte'); }, art: async () => null, close() {} };
 }
 
-// Um site qualquer aberto no navegador não pode mandar comandos: o navegador sempre informa a origem num POST.
-function foreignOrigin(req) {
-  const { origin, host } = req.headers;
-  if (!origin) return false;
-  try { return new URL(origin).host !== host; } catch { return true; }
-}
-
 /** Atende /api/media/*. Devolve true se tratou a requisição. */
 export async function handleMedia(media, req, res, url) {
   if (!url.pathname.startsWith('/api/media/')) return false;
@@ -135,7 +128,6 @@ export async function handleMedia(media, req, res, url) {
       return send(200, image, image[0] === 0x89 ? 'image/png' : 'image/jpeg'), true;
     }
     if (req.method === 'POST' && COMMANDS.includes(route)) {
-      if (foreignOrigin(req)) return send(403, { error: 'origem não permitida' }), true;
       await media.command(route);
       return send(200, { ok: true }), true;
     }
