@@ -50,14 +50,6 @@ jobs:
           cache-dependency-path: |
             package-lock.json
             .github/release/package-lock.json
-      # Sem nenhuma tag, o semantic-release começaria em 1.0.0. Isto marca o último commit da 0.3.0.
-      - name: Marcar a 0.3.0 (só enquanto não houver tag)
-        shell: bash
-        run: |
-          if [ -z "$(git tag -l 'v*')" ]; then
-            git tag v0.3.0 cc40a0e19647e2fa307b294470d704ee9bf645c1
-            git push origin v0.3.0
-          fi
       - run: npm ci
       - run: npm ci --prefix .github/release
       - name: semantic-release
