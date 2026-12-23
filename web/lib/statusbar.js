@@ -1,6 +1,6 @@
 // Barra de status fixa (parte de baixo da tela): controles de voo, alarmes, altitude, lei, rádio (com o local), saldo e rede.
 import * as ui from './ui.js';
-import { mountRadio } from './radio.js';
+import { mountPlayer } from './player.js';
 
 const EVENT_TEXT = {
   GAME_EVENT_TYPE_ACTOR_SPAWN: 'Spawned', GAME_EVENT_TYPE_ACTOR_DEAD: 'Pilot dead', GAME_EVENT_TYPE_ACTOR_ENTER_SEAT: 'Entered seat',
@@ -9,7 +9,7 @@ const EVENT_TEXT = {
 const ANN_NAMES = { pwr: 'POWER', wpn: 'WEAPONS', thr: 'THRUST', shld: 'SHIELDS', cool: 'COOLING', qdrv: 'Q-DRIVE', radr: 'RADAR', prox: 'PROXIMITY', hit: 'HIT', misl: 'MISSILE' };
 
 let k;
-let radio;
+let player;
 let lastEvent = null;
 
 export default {
@@ -45,7 +45,7 @@ export default {
         </div>
       </div>`;
     k = ui.refs(el);
-    radio = mountRadio(k.radio);
+    player = mountPlayer(k.radio);
   },
 
   update(f, api) {
@@ -58,7 +58,8 @@ export default {
     ui.text(k.vtol, st?.vtol ? ui.enumName(st.vtol, 'VEHICLE_COMPONENT_DEPLOYMENT_STATE_') : '—');
     const mm = v?.master_mode;
     ui.text(k.modeTxt, mm ? ui.enumName(mm.mode, 'VEHICLE_MASTER_MODE_').replace('NAVIGATION', 'NAV').replace('STEALTH', 'STLH') : '—');
-    k.mode.classList.toggle('on', !!mm?.mode?.endsWith('SCM'));
+    // SCM é o modo de voo normal (apagado); o destaque é para o NAV.
+    k.mode.classList.toggle('on', !!mm?.mode?.endsWith('NAVIGATION'));
     k.mode.classList.toggle('spool', !!mm && !mm.spooled);
 
     const ann = v?.annunciators ?? {};
@@ -69,7 +70,7 @@ export default {
 
     ui.text(k.live, api.mock ? 'SIM — Online' : 'LIVE — Online');
     ui.text(k.alt, i ? ui.dist(i.altitude ?? 0) : '—');
-    ui.text(k.ralt, i ? ui.dist(i.radar_altitude ?? 0) : '—');
+    ui.text(k.ralt, i ? ui.radarAlt(i.radar_altitude) : '—');
 
     const a = f?.actor?.state;
     const loc = a?.location;
@@ -79,7 +80,7 @@ export default {
     const h = loc?.hierarchy ?? [];
     // A localização virou uma linha pequena no topo do painel de rádio.
     const place = h.length ? (h.length > 1 ? `${h[0].display_name} - ${h[h.length - 1].display_name}` : h[0].display_name) : '';
-    radio?.setLocation(h.length ? `${place} — ${loc?.jurisdiction?.display_name ?? 'Ungoverned'}` : '');
+    player?.setLocation(h.length ? `${place} — ${loc?.jurisdiction?.display_name ?? 'Ungoverned'}` : '');
     ui.text(k.bal, a ? `${ui.num(a.uec_balance)} aUEC` : '—');
 
     // Feed de falhas: alarme mais grave, senão o último evento.

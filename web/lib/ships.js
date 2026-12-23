@@ -53,14 +53,17 @@ export function makerCode(v) {
 }
 
 // Logos em web/logos/ (de The-Star-Citizen-Wikis/star-citizen-assets). Vanduul não tem logo lá.
+// O número é o tamanho do SVG no anel (% do painel): a área desenhada varia muito de um logo para outro, então cada um é
+// ampliado até quase encostar no mesmo círculo, com um teto para os que já são quase um disco cheio (Grey's Market).
 const LOGOS = {
-  AEGS: 'aegis', ANVL: 'anvil-aerospace', ARGO: 'argo-astronautics', BANU: 'banu', CNOU: 'consolidated-outland',
-  CRUS: 'crusader', DRAK: 'drake', ESPR: 'esperia', GAMA: 'gatac', GLSN: 'greys-market', GRIN: 'greycat',
-  KRIG: 'kruger-intergalactic', MISC: 'misc', MRAI: 'mirai', ORIG: 'origin', RSI: 'rsi', TMBL: 'tumbril', XNAA: 'aopoa',
+  AEGS: ['aegis', 70], ANVL: ['anvil-aerospace', 68], ARGO: ['argo-astronautics', 81], BANU: ['banu', 77],
+  CNOU: ['consolidated-outland', 72], CRUS: ['crusader', 70], DRAK: ['drake', 77], ESPR: ['esperia', 70], GAMA: ['gatac', 71],
+  GLSN: ['greys-market', 63], GRIN: ['greycat', 70], KRIG: ['kruger-intergalactic', 70], MISC: ['misc', 81],
+  MRAI: ['mirai', 81], ORIG: ['origin', 80], RSI: ['rsi', 73], TMBL: ['tumbril', 82], XNAA: ['aopoa', 71],
 };
 
-/** URL do logo do fabricante do veículo, ou null se não houver. */
-export function logoUrl(v) {
-  const f = LOGOS[makerCode(v)];
-  return f ? `logos/sc-logo-${f}.svg` : null;
+/** Logo do fabricante do veículo, { url, size } (size em %), ou null se não houver. */
+export function logoFor(v) {
+  const l = LOGOS[makerCode(v)];
+  return l ? { url: `logos/sc-logo-${l[0]}.svg`, size: l[1] } : null;
 }

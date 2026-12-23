@@ -40,7 +40,7 @@ export default {
     ui.text(k.hdg, i ? `${ui.num(i.heading)}°` : '—');
     ui.text(k.rho, i ? `${ui.num(i.atmospheric_density ?? 0, 2)} kg/m³` : '—');
     ui.text(k.alt, i ? ui.dist(i.altitude ?? 0) : '—');
-    ui.text(k.ralt, i ? ui.dist(i.radar_altitude ?? 0) : '—');
+    ui.text(k.ralt, i ? ui.radarAlt(i.radar_altitude) : '—');
     ui.text(k.vs, i ? `${ui.num(i.vertical_speed_indicator ?? 0, 1)} m/s` : '—');
     ui.text(k.h2, ui.pct(i?.hydrogen_fuel, 1));
     ui.bar(k.h2Bar, i?.hydrogen_fuel, { warnBelow: 0.25, badBelow: 0.1 });

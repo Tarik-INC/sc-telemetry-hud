@@ -13,7 +13,7 @@
 
 </div>
 
-Painel em tela cheia, no estilo do "Anvil MFD", que lê a [Game Telemetry API](https://developers.robertsspaceindustries.com/sc/sdk/5.0.0/telemetry/) da Alpha 5.0 e mostra a telemetria da sua nave em tempo real: escudos, sistemas, velocidade, navegação quântica, local, saldo e mais. Os botões podem disparar ações do jogo, como o trem de pouso. O visual troca sozinho conforme o fabricante da nave, e ainda há um player de rádio de internet.
+Painel em tela cheia, no estilo do "Anvil MFD", que lê a [Game Telemetry API](https://developers.robertsspaceindustries.com/sc/sdk/5.0.0/telemetry/) da Alpha 5.0 e mostra a telemetria da sua nave em tempo real: escudos, sistemas, velocidade, navegação quântica, local, saldo e mais. Os botões podem disparar ações do jogo, como o trem de pouso. O visual troca sozinho conforme o fabricante da nave, e ainda há um painel de música com rádio de internet e modo Spotify.
 
 <div align="center">
   <img src="docs/screenshot.png" alt="SC MFD com dados simulados" width="900">
@@ -30,6 +30,7 @@ Painel em tela cheia, no estilo do "Anvil MFD", que lê a [Game Telemetry API](h
 - **Tema dinâmico por fabricante:** 18 temas, trocados sozinhos conforme a nave em que você está.
 - **Logo do fabricante e título `Marca - Veículo`** no painel da nave, com velocidades (SCM, boost, NAV) de 318 naves e veículos.
 - **Rádio de internet:** estações do Brasil e do mundo, com busca, favoritos e volume.
+- **Modo Spotify:** mostra a faixa e controla o app do Spotify do PC (anterior, tocar/pausar, próxima), sem login.
 - **Escolha de monitor** com tela cheia, lembrando a última escolha.
 - **Modo de teste** (`DEV_MODE`) com dados simulados, sem o jogo e sem passphrase.
 
@@ -88,6 +89,7 @@ Abra `http://127.0.0.1:8742` no monitor extra e aperte **F** (ou dê dois clique
 |---|---|
 | `npm start` | Sobe a ponte e conecta ao jogo |
 | `npm run dev` | Modo de teste: dados simulados, sem jogo e sem passphrase (equivale a `DEV_MODE=1`) |
+| `npm run dev:watch` | O mesmo, para desenvolver: a página recarrega sozinha ao salvar algo em `web/` ou no config, e a ponte reinicia ao salvar o código de `server/`. A tela cheia do **F** cai a cada recarga; use a do navegador (F11) |
 | `npm run mock` | Dados simulados de uma nave (`MOCK_SHIP=anvil` para um F8C, `MOCK_SHIP=tour` troca de nave a cada 8 s) |
 | `npm run app` / `npm run app:dev` | Abre o app desktop (Electron) direto do código, normal ou com dados simulados |
 | `npm run dist` | Gera o instalador e o portable em `dist/` |
@@ -111,12 +113,12 @@ Na URL, `?page=nav` abre direto numa página (útil para ter dois monitores com 
 
 - **Parte de cima:** carrossel de páginas, trocado pelas setas ‹ › da aba verde.
 - **Barra da direita:** reserva de boost.
-- **Barra de baixo (fixa):** COUPLED, CRUISE, GEAR, VTOL, modo (NAV/SCM), alarmes HIT/MISL/PROX, altitude, armistício, CrimeStat, **rádio** (com o local e a jurisdição em uma linha pequena), saldo, taxa do feed, FPS do servidor, ping e hora.
+- **Barra de baixo (fixa):** COUPLED, CRUISE, GEAR, VTOL, modo (NAV/SCM), alarmes HIT/MISL/PROX, altitude, armistício, CrimeStat, **RÁDIO | SPOTIFY** (com o local e a jurisdição em uma linha pequena), saldo, taxa do feed, FPS do servidor, ping e hora.
 
 | Página | Conteúdo |
 |---|---|
 | `status` | SYSTEM STATUS: escudos por face, sistemas (OK, CHECK ou FAIL), velocidade com régua SCM/BST/NAV, contramedidas, armas, escudo e casco |
-| `flight` | Velocidade, rumo, densidade do ar, altitude, V/S, radar, hidrogênio, combustível QT, ESP, G-SAFE, LIMITER e portas |
+| `flight` | Escudos em anel e barra de casco, velocidade, rumo, densidade do ar, altitude, V/S, radar, hidrogênio, combustível QT, ESP, G-SAFE, LIMITER e portas |
 | `nav` | NAVIGATION: destino quântico, distância, velocidade, tempos, progresso, spool, calibração e contrato rastreado |
 | `act` | Todas as ações que o jogo libera, por categoria, para descobrir nomes e testar |
 | `custom` | Seus botões, de `config.json → custom` |
@@ -150,10 +152,19 @@ O botão **ESTAÇÕES** abre o navegador de rádios, com a aba **BUSCAR** (país
 - Estações em HLS (`.m3u8`, cerca de 10% do catálogo) ficam ocultas, porque o player nativo nem sempre as toca. Se uma estação não tocar, o painel mostra **SEM SINAL**.
 - O app só toca o link: os streams pertencem às rádios. Não mostra o título da música em exibição.
 
+### Spotify
+
+A aba **SPOTIFY** do mesmo painel mostra a faixa atual (título, artista e capa) e tem os botões anterior, tocar/pausar e próxima. O MFD sempre abre em **RÁDIO**, e trocar de aba pausa o que estava tocando na outra.
+
+- Controla o **app do Spotify aberto no PC onde o MFD roda**, pelos controles de mídia do sistema, como as teclas multimídia. Não usa a API do Spotify: não precisa de login, conta de desenvolvedor nem plano Premium.
+- O som sai do app do Spotify, nesse PC, mesmo que o MFD esteja aberto num tablet.
+- Funciona no Windows 10 (1809) ou mais novo e no Linux (MPRIS, precisa do `busctl`). O player web do Spotify não conta.
+- Volume, playlists e busca ficam no próprio Spotify.
+
 ## Segurança
 
 - A passphrase fica só na ponte (`config.local.json`, fora do git) e nunca vai para o navegador.
-- A ponte escuta só em `127.0.0.1`. Se você mudar `listen.host` para `0.0.0.0` (para usar um tablet), qualquer aparelho da rede poderá ver a telemetria e apertar os botões.
+- A ponte escuta só em `127.0.0.1`. Se você mudar `listen.host` para `0.0.0.0` (para usar um tablet), qualquer aparelho da rede poderá ver a telemetria, apertar os botões e controlar o Spotify.
 - A ponte só dispara ações que o jogo listou em `ListTriggerableActions`.
 
 ## Atualizando para um patch novo
@@ -167,6 +178,7 @@ Este projeto só existe graças a materiais abertos da comunidade. Obrigado a:
 - **[The Star Citizen Wikis](https://github.com/The-Star-Citizen-Wikis/star-citizen-assets)**, pelo repositório `star-citizen-assets`. Os logos dos fabricantes que aparecem no painel da nave (`web/logos/`) vêm de lá, extraídos dos arquivos do jogo e de outras fontes da comunidade, e limpos e padronizados por eles. A procedência de cada arquivo está no [README dos logos](https://github.com/The-Star-Citizen-Wikis/star-citizen-assets/tree/main/logos).
 - **[StarCitizenWiki/scunpacked-data](https://github.com/StarCitizenWiki/scunpacked-data)**, pela base aberta com os dados das naves usada em `web/data/ships.json`.
 - **[Radio Browser](https://www.radio-browser.info)**, pelo catálogo comunitário de estações de rádio.
+- **[Heroicons](https://github.com/tailwindlabs/heroicons)** (Tailwind Labs, licença MIT), pelos ícones do player.
 - **Rajdhani** (Indian Type Foundry) e **Share Tech Mono** (Carrois Apostrophe), fontes sob a [SIL Open Font License 1.1](https://openfontlicense.org), via Google Fonts.
 
 > [!NOTE]

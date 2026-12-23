@@ -34,6 +34,12 @@ export function dist(m) {
   return `${num(m / 1e9, 2)} Gm`;
 }
 
+/**
+ * Altitude de radar. Sem terreno ao alcance (no espaço), o jogo manda o maior float32 (~3.4e38) em vez de omitir o campo:
+ * mostra '—'. Campo ausente continua valendo 0 (no chão).
+ */
+export const radarAlt = (m) => (m >= 1e30 ? '—' : dist(m ?? 0));
+
 export function duration(s) {
   if (s === undefined || s === null) return '—';
   s = Math.max(0, Math.round(s));

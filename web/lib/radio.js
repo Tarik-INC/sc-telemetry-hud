@@ -8,17 +8,15 @@ const MAX_FAV = 200;
 
 const el = (tag, cls, txt) => { const n = document.createElement(tag); if (cls) n.className = cls; if (txt !== undefined) n.textContent = txt; return n; };
 
-// ---------- ícones (SVG, herdam a cor do tema) ----------
+// ---------- ícones (Heroicons, servidos pela ponte em /icons/; viram máscara e herdam a cor do texto) ----------
 const ICONS = {
-  play: '<path d="M8 5v14l11-7z"/>',
-  stop: '<path d="M6 6h12v12H6z"/>',
-  prev: '<path d="M6 6h2v12H6zM20 6v12L9.5 12z"/>',
-  next: '<path d="M16 6h2v12h-2zM4 6l10.5 6L4 18z"/>',
-  list: '<path d="M4 6h16v2H4zM4 11h16v2H4zM4 16h16v2H4z"/>',
-  star: '<path d="M12 3l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.8 6.2 20.9l1.1-6.5L2.6 9.8l6.5-.9z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>',
-  starOn: '<path d="M12 3l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.8 6.2 20.9l1.1-6.5L2.6 9.8l6.5-.9z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>',
+  play: 'solid/play', pause: 'solid/pause', stop: 'solid/stop', prev: 'solid/backward', next: 'solid/forward',
+  list: 'solid/queue-list', star: 'outline/star', starOn: 'solid/star', radio: 'solid/radio', music: 'solid/musical-note',
 };
-const icon = (n) => `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${ICONS[n]}</svg>`;
+export const icon = (n) => {
+  const url = `url(/icons/${ICONS[n]}.svg)`;
+  return `<span class="hi" style="-webkit-mask-image:${url};mask-image:${url}" aria-hidden="true"></span>`;
+};
 
 // ---------- estado salvo (favoritos, última estação, volume, país) ----------
 const state = { fav: [], last: null, vol: 0.8, country: 'BR' };
@@ -90,8 +88,10 @@ audio.addEventListener('playing', () => setStatus('live'));
 audio.addEventListener('waiting', () => { if (status === 'live') setStatus('loading'); });
 audio.addEventListener('error', () => { if (audio.getAttribute('src')) { halt(); setStatus('error'); } });
 
+let active = true;             // false no modo Spotify: o rádio para e solta as teclas multimídia
+
 function updateMediaSession() {
-  if (!('mediaSession' in navigator)) return;
+  if (!active || !('mediaSession' in navigator)) return;
   try {
     navigator.mediaSession.metadata = cur ? new MediaMetadata({ title: cur.name, artist: cur.country || 'Rádio' }) : null;
     navigator.mediaSession.setActionHandler('play', () => start());
@@ -102,15 +102,22 @@ function updateMediaSession() {
   } catch { /* navegador sem suporte completo */ }
 }
 
+function releaseMediaSession() {
+  if (!('mediaSession' in navigator)) return;
+  try {
+    navigator.mediaSession.metadata = null;
+    for (const a of ['play', 'pause', 'stop', 'previoustrack', 'nexttrack']) navigator.mediaSession.setActionHandler(a, null);
+  } catch { /* navegador sem suporte completo */ }
+}
+
 const meta = (s) => [s.country, s.state, [s.codec, s.bitrate ? `${s.bitrate}k` : ''].filter(Boolean).join(' ')].filter(Boolean).join(' — ');
 
 // ---------- painel compacto ----------
 const STATE_TXT = { idle: ['', 'dim'], loading: ['CONECTANDO…', 'warn'], live: ['● NO AR', 'ok'], error: ['SEM SINAL', 'bad'] };
 
-/** Monta o player em `panel` (o painel inferior direito). Devolve { setLocation(texto) }. */
-export function mountRadio(panel) {
+/** Monta o modo Rádio em `panel`; o estado vai para o cabeçalho por onState(texto, cor). Devolve { setActive(on) }. */
+export function mountRadio(panel, onState) {
   panel.innerHTML = `
-    <div class="rd-top"><span class="lbl tiny">RÁDIO</span><span class="tiny rd-state" data-k="state"></span><span class="tiny dim rd-loc ellipsis" data-k="loc"></span></div>
     <div class="rd-now">
       <img class="rd-ico" data-k="ico" alt="" hidden referrerpolicy="no-referrer">
       <div class="rd-txt"><div class="v rd-name ellipsis" data-k="name"></div><div class="lbl tiny ellipsis" data-k="meta"></div></div>
@@ -134,9 +141,7 @@ export function mountRadio(panel) {
   k.vol.addEventListener('input', () => { audio.volume = Number(k.vol.value); state.vol = audio.volume; save(); });
 
   const render = () => {
-    const [txt, tone] = STATE_TXT[status];
-    ui.text(k.state, txt);
-    ui.cls(k.state, `tiny rd-state ${tone}`);
+    onState(...STATE_TXT[status]);
     ui.text(k.name, cur ? cur.name : 'Escolha uma estação');
     ui.text(k.meta, cur ? meta(cur) : 'Toque em ESTAÇÕES para buscar rádios do mundo todo');
     const on = status === 'loading' || status === 'live';
@@ -153,7 +158,12 @@ export function mountRadio(panel) {
   listeners.add(render);
   render();
   updateMediaSession();
-  return { setLocation: (t) => ui.text(k.loc, t) };
+  return {
+    setActive(on) {
+      active = on;
+      if (on) updateMediaSession(); else { stop(); releaseMediaSession(); }
+    },
+  };
 }
 
 // ---------- navegador de estações ----------

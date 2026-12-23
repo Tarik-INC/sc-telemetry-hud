@@ -8,6 +8,7 @@ import { WebSocketServer } from 'ws';
 import { TelemetryClient } from './telemetry.js';
 import { MockTelemetry } from './mock.js';
 import { handleRadio } from './radio.js';
+import { createMedia, handleMedia } from './media.js';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const readJson = (f) => (fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8').replace(/^\uFEFF/, '')) : {}); // tolera BOM do Bloco de Notas
@@ -29,16 +30,18 @@ export function saveLocalConfig(configDir, patch) {
 
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2' };
 const webRoot = path.join(root, 'web');
+const iconRoot = path.join(root, 'node_modules', 'heroicons', '24'); // servido em /icons/<solid|outline>/<nome>.svg
 
 /**
  * Sobe a ponte. Opções:
  *  - configDir: onde fica o config.local.json (padrão: raiz do projeto)
  *  - dev / mock: telemetria simulada (DEV_MODE=1 e --dev/--mock têm o mesmo efeito)
  *  - fallbackPort: se a porta estiver ocupada, usa uma livre em vez de falhar (app desktop)
+ *  - live: recarrega a página quando web/ ou o config mudam (npm run dev:watch)
  * Devolve { host, port, mock, dev, close() }.
  */
-export async function startServer({ configDir = root, dev, mock: mockOpt, fallbackPort = false } = {}) {
-  const config = loadConfig(configDir);
+export async function startServer({ configDir = root, dev, mock: mockOpt, fallbackPort = false, live = false } = {}) {
+  let config = loadConfig(configDir);
   const passphrase = process.env.SC_TELEMETRY_PASSPHRASE ?? config.passphrase ?? '';
   // DEV_MODE=1: abre o MFD com dados simulados, sem o jogo e sem passphrase, só para testes.
   dev = dev ?? truthy(process.env.DEV_MODE);
@@ -51,17 +54,21 @@ export async function startServer({ configDir = root, dev, mock: mockOpt, fallba
     : new TelemetryClient({ host: config.game?.host ?? '127.0.0.1', port: config.game?.port ?? 2942, passphrase });
 
   // ---------- HTTP estático ----------
+  const media = createMedia();
   const server = http.createServer(async (req, res) => {
     const url = new URL(req.url, 'http://x');
     if (await handleRadio(req, res, url)) return;
+    if (await handleMedia(media, req, res, url)) return;
     let p;
     try { p = decodeURIComponent(url.pathname); } catch { res.writeHead(400).end(); return; }
     if (p === '/') p = '/index.html';
-    const file = path.normalize(path.join(webRoot, p));
-    if (!file.startsWith(webRoot + path.sep)) { res.writeHead(403).end(); return; }
+    const icon = /^\/icons\/(solid|outline)\/([a-z0-9-]+)\.svg$/.exec(p);
+    const file = icon ? path.join(iconRoot, icon[1], `${icon[2]}.svg`) : path.normalize(path.join(webRoot, p));
+    if (!icon && !file.startsWith(webRoot + path.sep)) { res.writeHead(403).end(); return; }
     fs.readFile(file, (err, data) => {
       if (err) { res.writeHead(404).end('not found'); return; }
-      res.writeHead(200, { 'content-type': MIME[path.extname(file)] ?? 'application/octet-stream', 'cache-control': 'no-store' });
+      // Os ícones não mudam: com cache, trocar tocar/parar não pisca.
+      res.writeHead(200, { 'content-type': MIME[path.extname(file)] ?? 'application/octet-stream', 'cache-control': icon ? 'max-age=86400' : 'no-store' });
       res.end(data);
     });
   });
@@ -73,7 +80,8 @@ export async function startServer({ configDir = root, dev, mock: mockOpt, fallba
   let lastActions = [];
   const contractCache = { revision: -1, details: null };
 
-  const clientConfig = () => ({ themeFallback: config.themeFallback, pages: config.pages, actions: config.actions ?? {}, ships: config.ships ?? [], custom: config.custom ?? [], mock, dev });
+  const boot = live ? Date.now() : 0; // muda a cada reinício: a página que reconectar sabe que precisa recarregar
+  const clientConfig = () => ({ live: boot, themeFallback: config.themeFallback, pages: config.pages, actions: config.actions ?? {}, ships: config.ships ?? [], custom: config.custom ?? [], mock, dev });
   const send = (ws, msg) => ws.readyState === 1 && ws.send(JSON.stringify(msg));
   const broadcast = (msg) => { const s = JSON.stringify(msg); for (const ws of wss.clients) if (ws.readyState === 1) ws.send(s); };
 
@@ -114,6 +122,30 @@ export async function startServer({ configDir = root, dev, mock: mockOpt, fallba
     });
   });
 
+  // ---------- dev:watch ----------
+  // Recarrega a página quando web/ ou o config mudam. Mudança no código do servidor é com o `node --watch`, que
+  // reinicia o processo inteiro.
+  const watchers = [];
+  let reloadTimer = null;
+  if (live) {
+    const changed = () => {
+      clearTimeout(reloadTimer);
+      reloadTimer = setTimeout(() => { // um salvar gera vários eventos: junta todos
+        try { config = loadConfig(configDir); } catch (e) { console.warn(`[dev] config com erro, mantido o anterior: ${e.message}`); }
+        console.log('[dev] arquivos mudaram: recarregando a página');
+        broadcast({ type: 'reload' });
+      }, 150);
+    };
+    // Pasta a pasta (sem `recursive`), para continuar valendo quando o editor salva trocando o arquivo.
+    const sub = fs.readdirSync(webRoot, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => path.join(webRoot, d.name));
+    for (const dir of [webRoot, ...sub]) {
+      watchers.push(fs.watch(dir, (_e, f) => { if (f && !f.startsWith('.') && !f.endsWith('~')) changed(); })); // ignora temporários do editor
+    }
+    for (const dir of new Set([root, configDir])) {
+      watchers.push(fs.watch(dir, (_e, f) => { if (/^config(\.local)?\.json$/.test(f ?? '')) changed(); }));
+    }
+  }
+
   // ---------- sobe ----------
   const listen = (port) => new Promise((resolve, reject) => {
     const onError = (e) => { server.off('listening', onListening); reject(e); };
@@ -142,6 +174,9 @@ export async function startServer({ configDir = root, dev, mock: mockOpt, fallba
     host: httpHost, port, mock, dev,
     close: () => new Promise((resolve) => {
       source.stop();
+      media.close();
+      clearTimeout(reloadTimer);
+      for (const w of watchers) w.close();
       for (const ws of wss.clients) ws.terminate();
       wss.close();
       server.close(() => resolve());
