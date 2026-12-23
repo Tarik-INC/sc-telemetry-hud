@@ -96,7 +96,7 @@ Abra `http://127.0.0.1:8742` no monitor extra e aperte **F** (ou dê dois clique
 | `npm run naves` | Atualiza a base de naves (`web/data/ships.json`) |
 
 > [!TIP]
-> Para gerar o instalador pelo GitHub, crie uma tag `vX.Y.Z`. O workflow `.github/workflows/release.yml` compila no Windows e anexa os arquivos à Release.
+> **Publicar uma versão** é automático: ao mesclar um PR na `main`, o workflow `.github/workflows/release.yml` calcula o número pelos [Conventional Commits](https://www.conventionalcommits.org/pt-br/) (`fix:` sobe o patch, `feat:` o minor, `feat!:` o major), compila no Windows e publica a Release com os arquivos. PR só com `docs:` ou `chore:` não publica. Com *Squash and merge*, o que vale é o título do PR. Para só compilar, rode o workflow à mão em Actions.
 
 ## Uso
 
