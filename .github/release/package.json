@@ -1,0 +1,13 @@
+{
+  "name": "sc-mfd-release-tools",
+  "private": true,
+  "description": "Ferramentas usadas só pelo workflow de release, fora do package.json do app.",
+  "engines": {
+    "node": ">=26.13"
+  },
+  "devDependencies": {
+    "@semantic-release/exec": "8.0.1",
+    "conventional-changelog-conventionalcommits": "10.4.3",
+    "semantic-release": "26.0.3"
+  }
+}

@@ -1,38 +1,84 @@
-# Gera o instalador (NSIS) e o executável portable do Windows.
-# Rode ao criar uma tag (git tag v0.3.0 && git push --tags): anexa os arquivos à Release do GitHub.
-# Também dá para rodar à mão (Actions › release › Run workflow): os arquivos ficam como artefato do job.
+# Release automático com semantic-release (Conventional Commits).
+#  - Mesclar um PR na main publica a próxima versão: fix/perf = patch, feat = minor, "!" ou BREAKING CHANGE = major.
+#    PR só com docs, chore, ci etc. não publica nada. Push direto na main também não.
+#  - Rodar à mão (Actions › release › Run workflow) só compila: os arquivos ficam como artefato do job.
+# O semantic-release é configurado em .releaserc.json; as ferramentas ficam em .github/release, fora do app.
 name: release
 
 on:
   push:
-    tags: ['v*']
+    branches: [main] # é o que o fechamento de um PR mesclado gera
   workflow_dispatch:
 
 permissions:
   contents: write
+  pull-requests: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
 
 jobs:
-  windows:
+  # O disparo é pelo push (num evento pull_request o semantic-release se recusa a publicar); aqui se confere o PR.
+  origem:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    outputs:
+      pr: ${{ steps.pr.outputs.numero }}
+    steps:
+      - id: pr
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          numero=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/pulls" \
+            --jq '[.[] | select(.merged_at != null and .base.ref == "main")][0].number // empty')
+          echo "numero=$numero" >> "$GITHUB_OUTPUT"
+          if [ -z "$numero" ]; then echo "::notice::Push sem PR mesclado: nada a publicar."; fi
+
+  publicar:
+    needs: origem
+    if: needs.origem.outputs.pr != ''
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
         with:
-          node-version: 22
+          fetch-depth: 0 # o semantic-release lê o histórico e as tags
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            .github/release/package-lock.json
+      # Sem nenhuma tag, o semantic-release começaria em 1.0.0. Isto marca o último commit da 0.3.0.
+      - name: Marcar a 0.3.0 (só enquanto não houver tag)
+        shell: bash
+        run: |
+          if [ -z "$(git tag -l 'v*')" ]; then
+            git tag v0.3.0 cc40a0e19647e2fa307b294470d704ee9bf645c1
+            git push origin v0.3.0
+          fi
+      - run: npm ci
+      - run: npm ci --prefix .github/release
+      - name: semantic-release
+        run: node .github/release/node_modules/semantic-release/bin/semantic-release.js
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+
+  compilar:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
           cache: npm
       - run: npm ci
       - run: npm run dist -- --publish never
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: sc-mfd-windows
           path: |
             dist/*.exe
             dist/*.blockmap
-      - name: Anexar à Release
-        if: startsWith(github.ref, 'refs/tags/v')
-        uses: softprops/action-gh-release@v2
-        with:
-          files: |
-            dist/*.exe
-            dist/*.blockmap
-          generate_release_notes: true

@@ -37,8 +37,8 @@ if not exist "config.local.json" (
 )
 
 :deps
-if not exist "node_modules" (
-  echo Instalando dependencias ^(so na primeira vez^)...
+if not exist "node_modules\heroicons" (
+  echo Instalando dependencias ^(primeira vez ou apos atualizar^)...
   call npm install
   if errorlevel 1 (
     echo [ERRO] npm install falhou. Veja a mensagem acima.

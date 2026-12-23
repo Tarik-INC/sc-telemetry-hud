@@ -152,6 +152,12 @@ function updateBoost(f) {
 }
 
 // ---------- WebSocket ----------
+/** dev:watch: recarrega sem reabrir o seletor de monitor. */
+function liveReload() {
+  sessionStorage.setItem('mfd.reloaded', '1');
+  location.reload();
+}
+
 let frameCount = 0;
 setInterval(() => { state.feedHz = frameCount; frameCount = 0; }, 1000);
 
@@ -162,6 +168,7 @@ function connect() {
     const msg = JSON.parse(ev.data);
     switch (msg.type) {
       case 'config':
+        if (state.config && state.config.live !== msg.config.live) return liveReload(); // a ponte reiniciou
         if (!state.config) {
           state.config = msg.config;
           localStorage.removeItem('mfd.theme'); // resto da antiga troca manual de tema
@@ -187,6 +194,7 @@ function connect() {
         state.frame = msg.frame;
         scheduleDraw();
         break;
+      case 'reload': liveReload(); break;
       case 'action_result': pending.get(msg.id)?.(msg); pending.delete(msg.id); break;
     }
   };
@@ -238,6 +246,10 @@ pageEl.addEventListener('pointerup', (e) => {
   swipeX = null;
 });
 
+// O emblema entra como SVG no HTML (e não como imagem) para herdar a cor do tema.
+
 renderStatus();
 connect();
-if (!document.fullscreenElement && new URLSearchParams(location.search).get('picker') !== '0') openScreenPicker();
+const reloaded = sessionStorage.getItem('mfd.reloaded');
+sessionStorage.removeItem('mfd.reloaded');
+if (!reloaded && !document.fullscreenElement && new URLSearchParams(location.search).get('picker') !== '0') openScreenPicker();
